@@ -1,8 +1,8 @@
 {
   "expect": {
-    "lock_sha256": "ebce22bbd0204a5500b71668f8230cb2b19fdf1e859d9ef36f07ef8d27420790",
-    "semantic_id": "04d46d7fd36e23950c7b567c8b89ffaa9cea2319c5c97a33da102c069fcc2240",
-    "source_id": "58ad08957a1c1c9ab79e1870e54762129f6e07c62e561dac863035d13e58796d"
+    "lock_kappa": "blake3:7b5fac388bbf0f9f4bb7d6522b31cca339ac2019ab731f6cf1dd9cac1c7de198",
+    "semantic_id": "blake3:f7d18d9ed68e2460b3525cc0afca2e2e1e00f81939cb28b89f31de1d3dfa4572",
+    "source_id": "blake3:21bf84f269bb6e1f714aec7f6a659c90e7b146c8ab9c57503b19c2228961c855"
   },
   "roots": [
     {
@@ -13,11 +13,11 @@
       "root": "Mnist.Model.classify",
       "targets": [
         {
-          "digest": "6c5c50c422f0ae0a36e2458bedc58b4d41bd93fe0b784edbe1bdea4ebeaa8c9d",
+          "digest": "blake3:d01c621eb73168a0c052c5179fd337e29d9fbe53aade1b9a780639611e7800df",
           "id": "rust-std"
         }
       ]
     }
   ],
-  "spec": "lexlean/production-request/1"
+  "spec": "lexlean/production-request/2"
 }

@@ -42,7 +42,7 @@ fn lexlean(root: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// `lexlean check` reports `checked N modules (source <hex>, semantic <hex>)`.
+/// `lexlean check` reports `checked N modules (source blake3:<hex>, semantic blake3:<hex>)`.
 fn identities(check_output: &str) -> (String, String) {
     let take = |key: &str| -> String {
         let start = check_output
@@ -51,7 +51,7 @@ fn identities(check_output: &str) -> (String, String) {
             + key.len();
         check_output[start..]
             .chars()
-            .take_while(char::is_ascii_hexdigit)
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == ':')
             .collect()
     };
     (take("source "), take("semantic "))
@@ -290,12 +290,13 @@ fn conformance_mn_06() {
         let path = entry.expect("entry").path();
         let bytes = std::fs::read(&path).expect("artifact bytes");
         let digest = sha256_hex(&bytes);
+        let kappa = blake3::hash(&bytes).to_hex();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         assert!(
             config.contains(&format!(
-                "sha256 = \"{digest}\"\npath = \"artifacts/{name}\""
+                "kappa = \"blake3:{kappa}\"\npath = \"artifacts/{name}\""
             )),
-            "{name}: lexlean.toml configures this artifact under its digest"
+            "{name}: lexlean.toml configures this artifact under its BLAKE3 label"
         );
         assert!(
             authorities.contains(&digest),
