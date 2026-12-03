@@ -17,7 +17,7 @@ int32 biases, about 6,000 parameters.
 
 | Module | What it states |
 | --- | --- |
-| `Params` | the ten parameter tensors as `int_tensor` artifacts of the ONNX initializers' bytes (`artifacts/`, configured by SHA-256 in `lexlean.toml`; the kernel ties each decoded value to its bytes), and the accessors the network reads them through |
+| `Params` | the ten parameter tensors as `int_tensor` artifacts of the ONNX initializers' bytes (`artifacts/`, configured by BLAKE3 label in `lexlean.toml`; the kernel ties each decoded value to its bytes), and the accessors the network reads them through |
 | `Core` | list utilities, the 32-bit fixed-point requantization, dot product, argmax |
 | `Conv` | the fused 5×5 convolution: one fold per output row over five padded rows and the accumulator row |
 | `Pool` | 2×2 and 3×3 max pooling |
