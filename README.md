@@ -1,6 +1,6 @@
 # MNIST
 
-![MNIST: verified handwritten digit classification](docs/assets/readme-banner.webp)
+![MNIST: verified handwritten digit classification](assets/readme-banner.webp)
 
 [![Model verification](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml/badge.svg)](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml)
 
