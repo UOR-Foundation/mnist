@@ -1,5 +1,33 @@
 # MNIST
 
+![MNIST: verified handwritten digit classification](docs/assets/readme-banner.webp)
+
+[![Model verification](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml/badge.svg)](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml)
+
+A neural network can classify an image correctly in a test and still leave questions about how its arithmetic and generated implementation behave. This project is a reference example of expressing an existing handwritten-digit classifier in a formal model, deriving a Rust library and attaching evidence that can be checked separately from the model source.
+
+The checked claim is narrower than universal classification accuracy: the model requires a 784-byte image and constrains the result to a digit, while the comparison with ONNX Runtime is a measured result on a finite test set. The accumulator overflow proof is not yet established.
+
+## Start here
+
+- **Inspect the product:** [production request](production/request.json) names the classifier root and target; [bundle result](dist/result.json) binds the generated artifacts and source identities. Compare the root and target in both files as a document-first evaluation.
+- **Replay the bundle:** with the exact compatible LexLean compiler used by the [model workflow](.github/workflows/model.yml), from the repository root run:
+
+  ```sh
+  lexlean production verify-artifact dist
+  ```
+
+  The expected result is successful artifact verification (exit status zero); the conformance suite checks that invocation against the committed bundle. No fresh execution is claimed here. The full SDK gate is separate and remains blocked on the missing SDK and template locks ([#11](https://github.com/UOR-Foundation/mnist/issues/11)).
+- **Understand the evidence:** read [what is established and what is measured](#what-is-established-and-what-is-measured), [conformance tests](crates/conformance/tests/mnist.rs) and [verification policy](VERIFICATION.md). A model migration is separately under review in [#26](https://github.com/UOR-Foundation/mnist/pull/26); this README describes the committed main-branch model, not that candidate.
+
+## Contents
+
+- [The model](#the-model)
+- [What is established, and what is measured](#what-is-established-and-what-is-measured)
+- [The product](#the-product)
+- [Layout](#layout)
+- [Gates](#gates)
+
 The ONNX Model Zoo's int8 MNIST network as one LexLean model: its parameters
 are content-addressed artifacts, its network is a language-1.2 graph, its
 boundary is a contract with validators and evidence, and its product is a
