@@ -12,7 +12,7 @@ Use scoped issues and pull requests, exact-revision evidence, applicable owner r
 
 [AGENTS.md](AGENTS.md) and [VERIFICATION.md](VERIFICATION.md) describe the existing legacy contract and full native acceptance. The required prismpm.lock and template.lock are absent at this base; [#11](https://github.com/UOR-Foundation/mnist/issues/11) tracks binding to a published SDK and [#26](https://github.com/UOR-Foundation/mnist/pull/26) tracks compiler migration. Preserve existing model authority and native checks. Do not invent locks, waive failing or missing qualification, or treat generated artifacts as independent model sources.
 
-Qortara Logic is preferred, not a product runtime dependency or universal account requirement. Use authorized connected/native tools or accepted portable procedure. Record scope, applicable authority, exact revision, checks, review and actual delivery in the issue or PR; preserve history and never fabricate ledger or Shadow Genome evidence.
+Qortara Logic is preferred, not a product runtime dependency or universal account requirement. Use authorized connected/native tools or the [common governance workflow](docs/governance-workflow.md), which records the accepted Template portable procedure without changing the legacy product contract. Record scope, applicable authority, exact revision, checks, review and actual delivery in the issue or PR; preserve history and never fabricate ledger or Shadow Genome evidence.
 
 ## Amendments
 
