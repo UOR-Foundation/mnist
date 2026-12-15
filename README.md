@@ -65,9 +65,13 @@ input that is not 784 bytes and returns a digit otherwise.
 Requantization is exact integer arithmetic,
 `clamp((acc + bias) · M + 2³¹ + Z · 2³² quot 2³², 0, 255)` with
 `M = round(s_in · s_w / s_out · 2³²)` per channel, the multipliers artifacts
-derived from the model's scales. Every input-sized loop is a `list_fold`;
-there is no indexing of the image and no recursion, and the root admits
-exactly the `allocation` and `overflow` effects.
+derived from the model's scales. Every input-sized loop is a `list_fold`; there is no indexing of the image,
+and the recorded eligibility analysis admits `allocation` and `overflow`.
+This is not a claim of recursion-free generated Rust: the committed library
+contains self-calling fold drivers (for example `f9` and `f12`). See
+[rendering evidence](docs/evidence/rendering.md) and [MNIST #4](https://github.com/UOR-Foundation/mnist/issues/4)
+for the unresolved distinction between the registered effect analysis and
+runtime behavior. The model register and generated bundle are unchanged.
 
 ## What is established, and what is measured
 
@@ -140,10 +144,16 @@ merges.
 
 This repository is instantiated from
 [UOR-Foundation/template](https://github.com/UOR-Foundation/template) at
-`1bea460bac6ea50bae53a7eeb674589d7900e6cb`. The template is not yet bound to a
-public PrismPM SDK release, so `prismpm.lock` and `template.lock` are absent
-and the SDK gates wait on that binding, as in the template itself; PrismPM
-packaging of a language-1.2 project waits on PrismPM reconciling to LexLean
-main (its #184 and #186).
+`1bea460bac6ea50bae53a7eeb674589d7900e6cb`. This instance still lacks
+`prismpm.lock` and `template.lock`. A published SDK exists, but compatibility
+is not established: the signed PrismPM v0.4.0 image was independently
+verified and executed against the existing main revision in
+[run 49399762075](https://github.com/UOR-Foundation/mnist/actions/runs/49399762075).
+Its LexLean 0.4.0 reports language 1.0 and rejects this model's language-1.2
+lock with `LLC0102`; subsequent model and artifact checks did not run.
+[MNIST #11](https://github.com/UOR-Foundation/mnist/issues/11) and
+[PrismPM #194](https://github.com/UOR-Foundation/prismpm/issues/194) track the
+compatible SDK binding. The current full acceptance requirement remains
+unchanged; this failed probe is not permission to replace the lock.
 
 Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
