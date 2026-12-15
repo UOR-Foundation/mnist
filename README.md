@@ -1,5 +1,33 @@
 # MNIST
 
+![MNIST: verified handwritten digit classification](assets/readme-banner.webp)
+
+[![Model verification](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml/badge.svg)](https://github.com/UOR-Foundation/mnist/actions/workflows/model.yml)
+
+A neural network can classify an image correctly in a test and still leave questions about how its arithmetic and generated implementation behave. This project is a reference example of expressing an existing handwritten-digit classifier in a formal model, deriving a Rust library and attaching evidence that can be checked separately from the model source.
+
+The checked claim is narrower than universal classification accuracy: the model requires a 784-byte image and constrains the result to a digit, while the comparison with ONNX Runtime is a measured result on a finite test set. The accumulator overflow proof is not yet established.
+
+## Start here
+
+- **Inspect the product:** [production request](production/request.json) names the classifier root and target; [bundle result](dist/result.json) binds the generated artifacts and source identities. Compare the root and target in both files as a document-first evaluation.
+- **Replay the bundle:** with the exact compatible LexLean compiler used by the [model workflow](.github/workflows/model.yml), from the repository root run:
+
+  ```sh
+  lexlean production verify-artifact dist
+  ```
+
+  The expected result is successful artifact verification (exit status zero); the conformance suite checks that invocation against the committed bundle. No fresh execution is claimed here. The full SDK gate is separate and remains blocked on the missing SDK and template locks ([#11](https://github.com/UOR-Foundation/mnist/issues/11)).
+- **Understand the evidence:** read [what is established and what is measured](#what-is-established-and-what-is-measured), [conformance tests](crates/conformance/tests/mnist.rs) and [verification policy](VERIFICATION.md). A model migration is separately under review in [#26](https://github.com/UOR-Foundation/mnist/pull/26); this README describes the committed main-branch model, not that candidate.
+
+## Contents
+
+- [The model](#the-model)
+- [What is established, and what is measured](#what-is-established-and-what-is-measured)
+- [The product](#the-product)
+- [Layout](#layout)
+- [Gates](#gates)
+
 The ONNX Model Zoo's int8 MNIST network as one LexLean model: its parameters
 are content-addressed artifacts, its network is a language-1.2 graph, its
 boundary is a contract with validators and evidence, and its product is a
@@ -37,9 +65,13 @@ input that is not 784 bytes and returns a digit otherwise.
 Requantization is exact integer arithmetic,
 `clamp((acc + bias) · M + 2³¹ + Z · 2³² quot 2³², 0, 255)` with
 `M = round(s_in · s_w / s_out · 2³²)` per channel, the multipliers artifacts
-derived from the model's scales. Every input-sized loop is a `list_fold`;
-there is no indexing of the image and no recursion, and the root admits
-exactly the `allocation` and `overflow` effects.
+derived from the model's scales. Every input-sized loop is a `list_fold`; there is no indexing of the image,
+and the recorded eligibility analysis admits `allocation` and `overflow`.
+This is not a claim of recursion-free generated Rust: the committed library
+contains self-calling fold drivers (for example `f9` and `f12`). See
+[rendering evidence](docs/evidence/rendering.md) and [MNIST #4](https://github.com/UOR-Foundation/mnist/issues/4)
+for the unresolved distinction between the registered effect analysis and
+runtime behavior. The model register and generated bundle are unchanged.
 
 ## What is established, and what is measured
 
@@ -112,10 +144,16 @@ merges.
 
 This repository is instantiated from
 [UOR-Foundation/template](https://github.com/UOR-Foundation/template) at
-`1bea460bac6ea50bae53a7eeb674589d7900e6cb`. The template is not yet bound to a
-public PrismPM SDK release, so `prismpm.lock` and `template.lock` are absent
-and the SDK gates wait on that binding, as in the template itself; PrismPM
-packaging of a language-1.2 project waits on PrismPM reconciling to LexLean
-main (its #184 and #186).
+`1bea460bac6ea50bae53a7eeb674589d7900e6cb`. This instance still lacks
+`prismpm.lock` and `template.lock`. A published SDK exists, but compatibility
+is not established: the signed PrismPM v0.4.0 image was independently
+verified and executed against the existing main revision in
+[run 49399762075](https://github.com/UOR-Foundation/mnist/actions/runs/49399762075).
+Its LexLean 0.4.0 reports language 1.0 and rejects this model's language-1.2
+lock with `LLC0102`; subsequent model and artifact checks did not run.
+[MNIST #11](https://github.com/UOR-Foundation/mnist/issues/11) and
+[PrismPM #194](https://github.com/UOR-Foundation/prismpm/issues/194) track the
+compatible SDK binding. The current full acceptance requirement remains
+unchanged; this failed probe is not permission to replace the lock.
 
 Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
